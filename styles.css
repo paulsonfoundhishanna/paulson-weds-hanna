@@ -206,7 +206,11 @@ legend{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.5rem}
 .contact-card h3{font-family:var(--serif);font-size:1.6rem;font-weight:500;color:var(--wine)}
 
 /* ============ FOOTER ============ */
-.footer{background:var(--wine-deep);color:var(--ivory);text-align:center;padding:4rem 1.4rem calc(5rem + env(safe-area-inset-bottom))}
+.footer{background:var(--wine-deep);color:var(--ivory);text-align:center;position:relative;overflow:hidden;padding:6rem 1.4rem calc(5rem + env(safe-area-inset-bottom))}
+.footer-bg{position:absolute;inset:0;background-size:cover;background-position:center 58%}
+@media (min-width:900px){.footer{min-height:92vh;display:flex;flex-direction:column;justify-content:center}}
+.footer::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(62,17,27,.92) 0%,rgba(62,17,27,.55) 45%,rgba(62,17,27,.62) 75%,rgba(62,17,27,.92) 100%)}
+.footer>*:not(.footer-bg){position:relative;z-index:1}
 .footer-names{font-size:3.2rem;color:#fff;line-height:1.1}
 .footer-verse{font-family:var(--serif);font-style:italic;font-size:1.1rem;color:var(--gold-soft);margin:.8rem auto 1.4rem;max-width:460px}
 .footer .ml{color:var(--gold-soft)}
