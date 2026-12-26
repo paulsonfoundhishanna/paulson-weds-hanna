@@ -3,6 +3,8 @@
 const RSVP_SHEET_URL = "";
 // RSVP fallback (used if the sheet URL is empty or fails): WhatsApp to the groom
 const RSVP_WHATSAPP = "353894441938";
+// Which invitation this is — shown in the RSVP sheet's "Site" column
+const SITE_NAME = "Friends";
 const WEDDING = new Date("2027-02-06T11:00:00+05:30");
 
 // ================= OPENER + MUSIC =================
@@ -34,7 +36,13 @@ async function pauseMusic() {
   musicBtn.classList.remove("playing");
 }
 
+// always start at the top: don't restore an old scroll position behind the opener
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.scrollTo(0, 0);
+
 document.getElementById("openBtn").addEventListener("click", () => {
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo(0, 0);
   opener.classList.add("gone");
   document.body.classList.remove("locked");
   document.body.classList.add("opened");
@@ -124,26 +132,22 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form));
   if (!data.name.trim()) { status.textContent = "Please enter your name 🙏"; form.name.focus(); return; }
-  const btn = form.querySelector("button");
-  btn.disabled = true; btn.textContent = "Sending…";
+  data.site = SITE_NAME;
 
-  let saved = false;
+  // 1) save to the Google Sheet (keepalive lets it finish even while WhatsApp opens)
   if (RSVP_SHEET_URL) {
     try {
-      await fetch(RSVP_SHEET_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams({ ...data, submittedAt: new Date().toISOString() }) });
-      saved = true;
-    } catch (err) { saved = false; }
+      fetch(RSVP_SHEET_URL, { method: "POST", mode: "no-cors", keepalive: true,
+        body: new URLSearchParams({ ...data, submittedAt: new Date().toISOString() }) }).catch(() => {});
+    } catch (err) { /* WhatsApp below still sends the RSVP */ }
   }
 
-  if (saved) {
-    status.textContent = data.attending === "Unable to attend"
-      ? "Thank you for letting us know — we'll miss you! 🤍"
-      : "Thank you! We can't wait to celebrate with you 🤍";
-    form.reset();
-  } else {
-    const msg = `RSVP – Paulson & Hanna's Wedding\nName: ${data.name}\nPhone: ${data.phone || "-"}\nAttending: ${data.attending}\nGuests: ${data.guests}\nWishes: ${data.message || "-"}`;
-    window.open(`https://wa.me/${RSVP_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
-    status.textContent = "Opening WhatsApp to send your RSVP…";
-  }
-  btn.disabled = false; btn.textContent = "Send RSVP";
+  // 2) always send the WhatsApp message too (opened right away so phones don't block it)
+  const msg = `RSVP – Paulson & Hanna's Wedding\nName: ${data.name}\nPhone: ${data.phone || "-"}\nAttending: ${data.attending}\nGuests: ${data.guests}\nWishes: ${data.message || "-"}`;
+  window.open(`https://wa.me/${RSVP_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+
+  status.textContent = data.attending === "Unable to attend"
+    ? "Thank you for letting us know — we'll miss you! 🤍 Please tap Send in WhatsApp."
+    : "Thank you! We can't wait to celebrate with you 🤍 Please tap Send in WhatsApp.";
+  form.reset();
 });

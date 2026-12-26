@@ -85,6 +85,9 @@ body.opened .music-btn{opacity:1;pointer-events:auto}
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;justify-content:center;text-align:center;color:#fff;overflow:hidden}
 .hero-img{position:absolute;inset:0;background-size:cover;background-position:center 25%;transform:scale(1.08);transition:transform 6s ease-out}
 body.opened .hero-img{transform:scale(1)}
+.hero-blur{display:none}
+@media (min-width:900px){
+  .hero-blur{display:block;position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(38px) brightness(.55) saturate(1.15)}
 .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,8,12,.15) 0%,rgba(30,8,12,0) 35%,rgba(30,8,12,.55) 65%,rgba(30,8,12,.9) 100%)}
 .hero-content{position:relative;padding:0 1.5rem calc(5.5rem + env(safe-area-inset-bottom));max-width:640px}
 .hero-names{font-size:clamp(3.6rem,15vw,7rem);line-height:1.05;margin:.4rem 0 0;text-shadow:0 4px 30px rgba(0,0,0,.35)}
