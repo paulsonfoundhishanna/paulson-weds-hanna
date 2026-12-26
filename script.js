@@ -25,7 +25,7 @@ async function playMusic() {
     audio.volume = 0;
     await audio.play();
     musicBtn.classList.add("playing");
-    fadeTo(0.55, 2500);
+    fadeTo(1, 2500);
   } catch (e) { /* autoplay blocked — user can tap the button */ }
 }
 async function pauseMusic() {
