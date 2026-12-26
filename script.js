@@ -1,6 +1,6 @@
 // ================= CONFIG =================
 // After setting up the Google Sheet (see SETUP.md), paste the Apps Script web-app URL here.
-const RSVP_SHEET_URL = "";
+const RSVP_SHEET_URL = "https://script.google.com/macros/s/AKfycbyZ0tI-mKvD_uqm8EVnaaFFJv0fEKM-iNxKbEqPO9Hh04jEV5HtYhso-kGhL6wol16a/exec";
 // RSVP fallback (used if the sheet URL is empty or fails): WhatsApp to the groom
 const RSVP_WHATSAPP = "353894441938";
 // Which invitation this is — shown in the RSVP sheet's "Site" column
