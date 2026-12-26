@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Paulson & Hanna//Wedding//EN
+BEGIN:VEVENT
+UID:engagement-paulson-hanna-20270131@invite
+DTSTAMP:20261226T000000Z
+DTSTART:20270131T064500Z
+DTEND:20270131T084500Z
+SUMMARY:Engagement (Manasammatham) of Paulson & Hanna
+LOCATION:St. Michael's Church\, Thathampally\, Alappuzha\, Kerala 688013
+DESCRIPTION:Manasammatham of Paulson & Hanna
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Paulson & Hanna engagement tomorrow
+END:VALARM
+END:VEVENT
+END:VCALENDAR
