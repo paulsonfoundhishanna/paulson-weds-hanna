@@ -151,3 +151,72 @@ form.addEventListener("submit", async e => {
     : "Thank you! We can't wait to celebrate with you 🤍 Please tap Send in WhatsApp.";
   form.reset();
 });
+
+// ================= AUTO SCROLL =================
+// After "Open", the page glides down on its own, resting at each section,
+// and stops at the RSVP form. Any touch/scroll/key hands control to the guest;
+// it carries on after 10 s of no activity. Off for "reduce motion" users.
+(function () {
+  const SPEED = 40, PAUSE = 3000, IDLE = 10000, DELAY = 3000, RETRY = 500;
+  const sc = document.scrollingElement || document.documentElement;
+  let running = false, done = false, raf = 0, last = 0, acc = 0, pauseUntil = 0, timer = 0, panels = [];
+
+  const topOf = el => Math.round(el.getBoundingClientRect().top + sc.scrollTop);
+  function stopY() {
+    const max = sc.scrollHeight - sc.clientHeight, r = document.getElementById("rsvp");
+    return r ? Math.min(topOf(r), max) : max;
+  }
+  function blocked() {
+    const a = document.activeElement, lbx = document.getElementById("lightbox");
+    return document.hidden || document.body.classList.contains("locked") ||
+      (lbx && !lbx.hidden) || (a && a.matches && a.matches("input,select,textarea"));
+  }
+  function step(t) {
+    if (!running) return;
+    if (!last) last = t;
+    const dt = Math.min(100, t - last); last = t;
+    if (t < pauseUntil) { raf = requestAnimationFrame(step); return; }
+    const pos = sc.scrollTop, end = stopY();
+    if (pos >= end - 1) { done = true; stop(); return; }
+    acc += SPEED * dt / 1000;
+    const move = Math.floor(acc);
+    if (move >= 1) {
+      acc -= move;
+      let y = Math.min(end, pos + move), hit = null;
+      for (const p of panels) {
+        if (p._rested) continue;
+        const top = topOf(p);
+        if (top > pos && top <= y) { hit = p; y = top; break; }
+      }
+      sc.scrollTop = y;
+      if (hit) { hit._rested = true; pauseUntil = t + PAUSE; }
+    }
+    raf = requestAnimationFrame(step);
+  }
+  function start() {
+    clearTimeout(timer);
+    if (done || running) return;
+    if (blocked()) { timer = setTimeout(start, RETRY); return; }
+    panels = [...document.querySelectorAll("main > section")].filter(s => s.offsetHeight > 0);
+    sc.style.scrollBehavior = "auto";
+    running = true; last = 0;
+    raf = requestAnimationFrame(step);
+  }
+  function stop() {
+    clearTimeout(timer);
+    if (!running) return;
+    running = false; cancelAnimationFrame(raf);
+    sc.style.scrollBehavior = "";
+  }
+  function guestTook() {
+    stop();
+    if (!done) timer = setTimeout(start, IDLE);
+  }
+  document.getElementById("openBtn").addEventListener("click", () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setTimeout(() => {
+      ["touchstart", "wheel", "mousedown", "keydown"].forEach(ev => addEventListener(ev, guestTook, { passive: true }));
+    }, 0);
+    timer = setTimeout(start, DELAY);
+  }, { once: true });
+})();
